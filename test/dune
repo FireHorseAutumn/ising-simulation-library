@@ -1,0 +1,17 @@
+(test
+ (name test_ising)
+ (modules test_ising)
+ (libraries ising))
+
+(executable
+ (name oracle_compare)
+ (modules oracle_compare)
+ (libraries ising))
+
+(rule
+ (alias runtest)
+ (deps
+  (:oracle ../oracle/exact.csv)
+  (:cases (glob_files ../cases/*.model)))
+ (action
+  (run ./oracle_compare.exe %{oracle} %{cases})))

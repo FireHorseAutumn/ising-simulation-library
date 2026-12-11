@@ -1,0 +1,4 @@
+(executable
+ (name ising_cli)
+ (modules ising_cli)
+ (libraries ising))

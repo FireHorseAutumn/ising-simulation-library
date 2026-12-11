@@ -1,0 +1,6 @@
+(rule
+ (targets exact.csv)
+ (deps Exact.hs (:cases (glob_files ../cases/*.model)))
+ (action
+  (with-stdout-to exact.csv
+   (run runghc Exact.hs %{cases}))))

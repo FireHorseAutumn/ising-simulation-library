@@ -1,0 +1,11 @@
+sites 5
+temperature 1.5
+field 0 0.1
+field 1 -0.15
+field 2 0.05
+field 3 -0.05
+field 4 0.2
+edge 0 1 1.0
+edge 0 2 -0.3
+edge 0 3 0.8
+edge 0 4 0.45

@@ -1,0 +1,5 @@
+sites 3
+temperature 1.0
+edge 0 1 0.0
+edge 1 2 0.0
+edge 2 0 0.0
