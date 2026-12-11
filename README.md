@@ -2,17 +2,19 @@
 
 An Ising model places binary spins on a graph. Geometry, coupling strengths, and external fields determine whether those spins order, frustrate, or undergo a phase transition.
 
-This repository implements Monte Carlo sampling for that model on arbitrary weighted graphs. **OCaml runs the simulation. Haskell independently enumerates small systems and checks the results.**
+This repository implements Monte Carlo sampling for Ising and general `q`-state Potts models on arbitrary weighted graphs. **OCaml runs the simulations. Haskell independently enumerates small systems and checks the results.**
 
 ## Implemented
 
 - Arbitrary undirected graphs, including parallel edges
 - Periodic square lattices through a convenience constructor
-- Independent coupling `J_ij` on every bond and field `h_i` on every site
-- Metropolis sweeps and Wolff cluster updates
-- Energy and magnetization time series with autocorrelation-aware error estimates
-- Deterministic checkpoints containing the graph, couplings, fields, spins, and random-generator state
-- A shared text format for models and exact-oracle cases
+- Ising models with independent coupling `J_ij` on every bond and field `h_i` on every site
+- General `q`-state Potts models with independent couplings and per-site, per-state fields
+- Ising Metropolis sweeps and Wolff cluster updates
+- Potts Metropolis and heat-bath sweeps and Swendsen–Wang cluster updates
+- Energy, magnetization, and Potts state-population time series with autocorrelation-aware error estimates
+- Deterministic checkpoints containing the model, spins, and random-generator state
+- Shared text formats for Ising and Potts models and exact-oracle cases
 
 The Hamiltonian is
 
@@ -24,11 +26,11 @@ Wolff updates require zero fields and nonnegative couplings. Metropolis supports
 
 ## Correctness
 
-The Haskell oracle independently enumerates the Boltzmann distribution on tiny systems. The current suite covers 14 model cases: periodic squares, weighted chains, a frustrated triangle, open graphs, parallel edges, stars, isolated sites, and zero-coupling graphs.
+The Haskell oracles independently enumerate the Boltzmann distribution on tiny systems: `2^N` Ising configurations and `q^N` Potts configurations. The suite covers 14 Ising cases and five Potts cases, including `q = 3` and `q = 4`, periodic squares, weighted chains, a frustrated triangle, open graphs, parallel edges, stars, isolated sites, nonuniform fields, and zero-coupling graphs.
 
-Exact thermodynamic moments are compared between the two languages. Deterministic Metropolis and compatible Wolff samples are then compared with those references using explicit statistical tolerances.
+Exact thermodynamic moments are compared between the two languages. Deterministic Metropolis, heat-bath, Wolff, and Swendsen–Wang samples are compared with those references using explicit statistical tolerances where each algorithm applies.
 
-The tests also check single-spin energy changes, seeded determinism, graph validation, and checkpoint continuation. Split checkpoint/resume CSV trajectories match uninterrupted runs exactly.
+The tests also check single-site energy changes, seeded determinism, graph validation, Potts state counts, and checkpoint continuation. Split checkpoint/resume CSV trajectories match uninterrupted runs exactly.
 
 ## Build and test
 
@@ -90,8 +92,46 @@ dune exec -- bin/ising_cli.exe \
   --sweeps 5000
 ```
 
+## Run a Potts model
+
+The Potts Hamiltonian is
+
+```text
+H = -sum_(i,j) J_ij delta(s_i,s_j) - sum_i h_(i,s_i),    s_i in {0,...,q-1}
+```
+
+Each site has one field value per state. The reported Potts magnetization is `(q * n_max - N) / (N * (q - 1))`, where `n_max` is the largest state population; the CSV also includes every state fraction.
+
+```bash
+dune exec -- bin/potts_cli.exe \
+  --q 3 --width 16 --height 16 \
+  --algorithm heat-bath \
+  --temperature 1.0 \
+  --thermalization 1000 \
+  --sweeps 5000 \
+  --output _build/potts.csv \
+  --checkpoint _build/potts.chk
+```
+
+A local sweep is `N` single-site updates. A Swendsen–Wang step rebuilds and recolors all clusters once. Swendsen–Wang requires zero fields and nonnegative couplings; Metropolis and heat bath support mixed-sign couplings and general fields.
+
+A Potts model file starts with `potts Q`. A two-argument `field STATE VALUE` directive sets a uniform field for one state; `field SITE STATE VALUE` overrides one site and state:
+
+```text
+potts 3
+sites 4
+temperature 1.1
+field 0 0.15
+field 2 1 -0.25
+edge 0 1 0.4
+edge 1 2 -0.3
+edge 2 3 0.8
+```
+
+Run it with `dune exec -- bin/potts_cli.exe --graph potts_cases/weighted_chain_fields.model --algorithm heat-bath`. Resume a Potts checkpoint with `--resume`, the selected `--algorithm`, and an explicit `--temperature`.
+
 ## Possible directions
 
-The next steps are general Potts models, richer statistical analysis, and one-way adapters from spin snapshots to electronic tight-binding calculations. Probabilistic inference and discrete optimization can reuse the same weighted-graph core.
+The next steps are richer statistical analysis, classical vector-spin models, and one-way adapters from spin snapshots to electronic tight-binding calculations. Probabilistic inference and discrete optimization can reuse the same weighted-graph core.
 
 A longer-term physics connection is to couple magnetic configurations to Bogoliubov-de Gennes models. That could connect spin order and fluctuations with the kernel-polynomial and unconventional-superconductivity research in [kpm-bdg](https://github.com/FireHorseAutumn/kpm-bdg) and [kpm-kubo](https://github.com/FireHorseAutumn/kpm-kubo). Those electronic and superconducting integrations are future work.

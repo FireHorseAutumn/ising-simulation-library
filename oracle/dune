@@ -4,3 +4,10 @@
  (action
   (with-stdout-to exact.csv
    (run runghc Exact.hs %{cases}))))
+
+(rule
+ (targets potts_exact.csv)
+ (deps PottsExact.hs (:cases (glob_files ../potts_cases/*.model)))
+ (action
+  (with-stdout-to potts_exact.csv
+   (run runghc PottsExact.hs %{cases}))))

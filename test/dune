@@ -3,10 +3,20 @@
  (modules test_ising)
  (libraries ising))
 
+(test
+ (name test_potts)
+ (modules test_potts)
+ (libraries ising potts))
+
 (executable
  (name oracle_compare)
  (modules oracle_compare)
  (libraries ising))
+
+(executable
+ (name potts_oracle_compare)
+ (modules potts_oracle_compare)
+ (libraries ising potts))
 
 (rule
  (alias runtest)
@@ -15,3 +25,11 @@
   (:cases (glob_files ../cases/*.model)))
  (action
   (run ./oracle_compare.exe %{oracle} %{cases})))
+
+(rule
+ (alias runtest)
+ (deps
+  (:oracle ../oracle/potts_exact.csv)
+  (:cases (glob_files ../potts_cases/*.model)))
+ (action
+  (run ./potts_oracle_compare.exe %{oracle} %{cases})))

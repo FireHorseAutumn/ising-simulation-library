@@ -2,3 +2,8 @@
  (name ising_cli)
  (modules ising_cli)
  (libraries ising))
+
+(executable
+ (name potts_cli)
+ (modules potts_cli)
+ (libraries ising potts))

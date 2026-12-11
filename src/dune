@@ -1,3 +1,8 @@
 (library
  (name ising)
  (modules ising))
+
+(library
+ (name potts)
+ (modules potts)
+ (libraries ising))
