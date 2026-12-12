@@ -1,0 +1,19 @@
+2D zero-field Ising critical analysis
+Algorithm: Wolff
+Replicas: 4
+Thermalization steps: 4000
+Measured steps per replica: 20000
+Accepted groups: 21/21
+Exact critical temperature: 2.2691853142130221
+Uncertainty method: delete-one-replica jackknife
+
+Binder crossings
+L=8 with L=16: Tc=2.2617326000351481 stderr=0.0040233017069595031 bracket=[2.25,2.2691853142130221]
+L=16 with L=32: Tc=2.2695478863677434 stderr=0.0019114795960307551 bracket=[2.2691853142130221,2.29]
+Mean crossing Tc: 2.265640243201446
+Conservative crossing stderr: 0.0040233017069595031
+Difference from exact Tc: -0.0035450710115760842
+
+Scaling at the exact critical temperature
+gamma_over_nu=1.7544435288476741 stderr=0.0025839429753807112 exact=1.75 points=3 chi_square=0.024101345665608641 dof=1
+beta_over_nu=0.122781090778603 stderr=0.0017439107067587448 exact=0.125 points=3 chi_square=0.043179223811625075 dof=1

@@ -7,3 +7,8 @@
  (name potts_cli)
  (modules potts_cli)
  (libraries ising potts))
+
+(executable
+ (name critical_analysis)
+ (modules critical_analysis)
+ (libraries unix ising analysis))

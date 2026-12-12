@@ -6,3 +6,8 @@
  (name potts)
  (modules potts)
  (libraries ising))
+
+(library
+ (name analysis)
+ (modules analysis)
+ (libraries ising))

@@ -8,6 +8,11 @@
  (modules test_potts)
  (libraries ising potts))
 
+(test
+ (name test_analysis)
+ (modules test_analysis)
+ (libraries ising analysis))
+
 (executable
  (name oracle_compare)
  (modules oracle_compare)
